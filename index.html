@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#526b55">
+<title>PantryPal | Little Sage Studio</title>
+<style>
+:root {
+  --green:#526b55;
+  --light:#edf2e9;
+  --cream:#faf9f4;
+  --ink:#303b31;
+  --muted:#788078;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+font-family:system-ui,-apple-system,sans-serif}
+header{background:var(--green);color:white;padding:24px 20px 20px}
+header h1{margin:0;font-family:Georgia,serif;font-size:32px}
+header p{margin:5px 0 0;font-size:13px;opacity:.9}
+main{max-width:760px;margin:auto;padding:18px 15px 95px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px 15px;
+background:white;position:sticky;top:0;z-index:2}
+nav button{border:0;border-radius:20px;padding:10px 14px;
+background:#edf0e9;color:var(--green);white-space:nowrap;font-weight:600}
+nav button.active{background:var(--green);color:white}
+h2{font-family:Georgia,serif;font-size:24px;margin:12px 0}
+h3{margin:5px 0}
+p{line-height:1.45}
+.card{background:white;border-radius:16px;padding:16px;
+margin:12px 0;box-shadow:0 2px 10px #263b2610}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:var(--light);color:var(--green);
+padding:5px 9px;border-radius:20px;font-size:12px}
+button.primary{background:var(--green);color:white;border:0;
+padding:11px 15px;border-radius:10px;font-weight:600}
+button.secondary{background:var(--light);color:var(--green);
+border:0;padding:10px 13px;border-radius:10px;font-weight:600}
+button:disabled{opacity:.45}
+input,select{padding:11px;border:1px solid #dce1d8;border-radius:9px;
+font:inherit;background:white;max-width:100%}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.recipe-icon{font-size:32px}
+ul{padding-left:20px}
+li{margin:6px 0}
+.hidden{display:none!important}
+.day{border-left:4px solid #a6b99d;padding:8px 12px;margin:10px 0}
+.check{display:flex;align-items:center;gap:10px;padding:8px 0}
+.check input{width:19px;height:19px}
+.progress{height:9px;background:#e8ece5;border-radius:9px;overflow:hidden}
+.progress div{height:100%;background:#829b79;width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="muted" style="color:#e3eadf">LITTLE SAGE STUDIO PRESENTS</div>
+  <h1>🌿 PantryPal</h1>
+  <p>Plan your meals. Shop smarter. Waste less.</p>
+</header>
+
+<nav>
+<button class="active" data-tab="home">Home</button>
+<button data-tab="recipes">Recipes</button>
+<button data-tab="planner">Meal plan</button>
+<button data-tab="grocery">Grocery list</button>
+<button data-tab="pantry">My pantry</button>
+</nav>
+
+<main>
+<section id="home">
+<h2>Welcome to your kitchen!</h2>
+<p class="muted">A little planning makes the week easier.</p>
+<div class="grid">
+<div class="card"><div class="muted">Meals planned</div>
+<h2 id="mealCount">0</h2></div>
+<div class="card"><div class="muted">Items to shop for</div>
+<h2 id="shopCount">0</h2></div>
+</div>
+<div class="card">
+<h3>🛒 Your grocery budget</h3>
+<label for="budget">Weekly budget ($)</label>
+<input id="budget" type="number" min="0" step=".01" placeholder="Example: 100">
+<p class="muted">Enter your budget to keep your shopping on track.</p>
+</div>
+<div class="card">
+<h3>🍽️ Start planning</h3>
+<p>Choose recipes, add them to your week, and let PantryPal build your shopping list.</p>
+<button class="primary" onclick="showTab('recipes')">Browse recipes</button>
+</div>
+<div class="card">
+<h3>💚 A little kitchen tip</h3>
+<p id="tip">Check your pantry before shopping. You may already have what you need!</p>
+</div>
+</section>
+
+<section id="recipes" class="hidden">
+<h2>Recipe collection</h2>
+<p class="muted">Choose a meal to add to your weekly plan.</p>
+<div id="recipeList"></div>
+</section>
+
+<section id="planner" class="hidden">
+<h2>Your weekly meal plan</h2>
+<p class="muted">Add meals to a day and build your shopping list.</p>
+<div id="planList"></div>
+</section>
+
+<section id="grocery" class="hidden">
+<h2>Your shopping list</h2>
+<p class="muted">Ingredients are combined across your planned recipes.</p>
+<div class="card">
+<div class="row"><strong>Shopping progress</strong>
+<strong id="shopProgress">0%</strong></div>
+<div class="progress"><div id="progressBar"></div></div>
+</div>
+<div id="groceryList"></div>
+<div class="card">
+<label for="estimated">Estimated grocery total ($)</label>
+<input id="estimated" type="number" min="0" step=".01" placeholder="Enter estimated total">
+<p id="budgetMessage" class="muted">Set your budget on the home page.</p>
+</div>
+<button class="secondary" onclick="clearChecks()">Reset shopping checks</button>
+</section>
+
+<section id="pantry" class="hidden">
+<h2>What's in your kitchen?</h2>
+<p class="muted">Check off ingredients you already have. They won't appear on your shopping list.</p>
+<div id="pantryList"></div>
+</section>
+</main>
+
+<footer>Made with care by Little Sage Studio 🌿<br>
+PantryPal is an independent meal-planning tool.</footer>
+
+<script>
+const recipes = [
+ {id:1,name:"Cheesy Chicken & Rice",icon:"🍗",category:"Dinner",time:"35 min",
+ ingredients:[["chicken breast",1,"lb"],["rice",1,"cup"],["broccoli",1,"head"],["cheddar cheese",1,"cup"],["milk",0.5,"cup"]]},
+ {id:2,name:"Spaghetti Night",icon:"🍝",category:"Dinner",time:"30 min",
+ ingredients:[["ground beef",1,"lb"],["spaghetti",1,"lb"],["tomato sauce",1,"jar"],["onion",1,"each"]]},
+ {id:3,name:"Loaded Baked Potatoes",icon:"🥔",category:"Dinner",time:"45 min",
+ ingredients:[["potatoes",4,"each"],["cheddar cheese",1,"cup"],["sour cream",0.5,"cup"],["green onions",2,"each"]]},
+ {id:4,name:"Banana Oatmeal",icon:"🥣",category:"Breakfast",time:"10 min",
+ ingredients:[["oats",1,"cup"],["milk",1,"cup"],["banana",1,"each"],["cinnamon",1,"pinch"]]},
+ {id:5,name:"Chicken Quesadillas",icon:"🌮",category:"Lunch",time:"20 min",
+ ingredients:[["chicken breast",0.5,"lb"],["tortillas",4,"each"],["cheddar cheese",1,"cup"],["bell pepper",1,"each"]]},
+ {id:6,name:"Garden Pasta",icon:"🥗",category:"Lunch",time:"25 min",
+ ingredients:[["pasta",0.5,"lb"],["zucchini",1,"each"],["tomato",2,"each"],["parmesan cheese",0.5,"cup"]]}
+];
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+let plan=load("pp-plan",{});
+let pantry=load("pp-pantry",[]);
+let checked=load("pp-checked",[]);
+let budget=load("pp-budget","");
+let estimated=load("pp-estimated","");
+const save=()=>{
+ localStorage.setItem("pp-plan",JSON.stringify(plan));
+ localStorage.setItem("pp-pantry",JSON.stringify(pantry));
+ localStorage.setItem("pp-checked",JSON.stringify(checked));
+ localStorage.setItem("pp-budget",budget);
+ localStorage.setItem("pp-estimated",estimated);
+};
+function showTab(tab){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(tab).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ render();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function addMeal(id,day){
+ plan[day]=plan[day]||[];
+ plan[day].push(Number(id));save();render();
+ alert("Meal added to "+day+"!");
+}
+function removeMeal(day,index){
+ plan[day].splice(index,1);if(!plan[day].length)delete plan[day];
+ save();render();
+}
+function allIngredients(){
+ const totals={};
+ Object.values(plan).flat().forEach(id=>{
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  r.ingredients.forEach(([name,qty,unit])=>{
+   const key=name+"|"+unit;
+   if(!totals[key])totals[key]={name,qty:0,unit};
+   totals[key].qty+=qty;
+  });
+ });
+ return Object.values(totals).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function togglePantry(name){
+ pantry=pantry.includes(name)?pantry.filter(x=>x!==name):[...pantry,name];
+ save();render();
+}
+function toggleChecked(name){
+ checked=checked.includes(name)?checked.filter(x=>x!==name):[...checked,name];
+ save();render();
+}
+function render(){
+ document.getElementById("budget").value=budget;
+ document.getElementById("estimated").value=estimated;
+ document.getElementById("mealCount").textContent=Object.values(plan).flat().length;
+ const ingredients=allIngredients();
+ const missing=ingredients.filter(x=>!pantry.includes(x.name));
+ document.getElementById("shopCount").textContent=missing.length;
+ document.getElementById("recipeList").innerHTML=recipes.map(r=>`
+ <div class="card">
+ <div class="row"><span class="recipe-icon">${r.icon}</span><span class="tag">${r.category}</span></div>
+ <h3>${r.name}</h3><p class="muted">⏱ ${r.time} · Ingredients for 1 recipe</p>
+ <strong>Ingredients</strong><ul>${r.ingredients.map(i=>`<li>${i[1]} ${i[2]} ${i[0]}</li>`).join("")}</ul>
+ <div class="row"><select id="day${r.id}">${days.map(d=>`<option>${d}</option>`).join("")}</select>
+ <button class="primary" onclick="addMeal(${r.id},document.getElementById('day${r.id}').value)">Add to plan</button></div>
+ </div>`).join("");
+ document.getElementById("planList").innerHTML=days.map(d=>{
+ const meals=plan[d]||[];
+ return `<div class="day"><h3>${d}</h3>${meals.length?meals.map((id,i)=>{
+ const r=recipes.find(x=>x.id===id);
+ return `<div class="row card"><span>${r?.icon||""} ${r?.name||""}</span><button class="secondary" onclick="removeMeal('${d}',${i})">Remove</button></div>`;
+ }).join(""):"<p class='muted'>No meals planned yet.</p>"}</div>`;
+ }).join("");
+ document.getElementById("groceryList").innerHTML=missing.length?missing.map(x=>`
+ <div class="check"><input type="checkbox" ${checked.includes(x.name)?"checked":""} onchange="toggleChecked('${x.name}')">
+ <span style="${checked.includes(x.name)?"text-decoration:line-through;color:#899":" "}">
+ ${x.qty} ${x.unit} ${x.name}</span></div>`).join(""):"<div class='card'>Your list is empty. Add meals or check your pantry.</div>";
+ const done=missing.filter(x=>checked.includes(x.name)).length;
+ const pct=missing.length?Math.round(done/missing.length*100):0;
+ document.getElementById("shopProgress").textContent=pct+"%";
+ document.getElementById("progressBar").style.width=pct+"%";
+ document.getElementById("pantryList").innerHTML=ingredients.length?ingredients.map(x=>`
+ <div class="check"><input type="checkbox" ${pantry.includes(x.name)?"checked":""} onchange="togglePantry('${x.name}')">
+ <span>${x.name} <span class="muted">(${x.qty} ${x.unit})</span></span></div>`).join(""):"<p class='muted'>Plan some meals first to see their ingredients here.</p>";
+ const total=Number(estimated)||0;
+ document.getElementById("budgetMessage").textContent=budget===""?"Set your weekly budget on the home page.":total>Number(budget)?"You're over budget by $"+(total-Number(budget)).toFixed(2):"You have $"+(Number(budget)-total).toFixed(2)+" remaining.";
+}
+document.getElementById("budget").addEventListener("change",e=>{budget=e.target.value;save();render()});
+document.getElementById("estimated").addEventListener("change",e=>{estimated=e.target.value;save();render()});
+function clearChecks(){checked=[];save();render()}
+render();
+</script>
+</body>
+</html>
