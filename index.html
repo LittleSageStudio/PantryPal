@@ -28,6 +28,83 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 .empty{padding:22px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:14px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:13px}
 @media(max-width:520px){main{padding:12px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}}
+
+/* ===== PANTRYPAL COASTAL GLASS THEME ===== */
+
+:root {
+  --ocean: #176b88;
+  --deep-ocean: #104b68;
+  --aqua: #8ed8e5;
+  --sky: #d9f2f7;
+  --foam: #f1fbfc;
+  --glass: rgba(255,255,255,0.68);
+  --soft-shadow: 0 8px 28px rgba(24,90,115,0.13);
+}
+
+body {
+  background: linear-gradient(145deg, #dff5f8, #b8e1ed, #edfafa) !important;
+  color: #17465e;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+}
+
+button {
+  border-radius: 22px !important;
+  border: 1px solid rgba(255,255,255,0.8) !important;
+  background: linear-gradient(135deg, #ffffff, #c9edf4) !important;
+  color: #155875 !important;
+  padding: 11px 19px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(30,100,130,0.13);
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(30,100,130,0.2);
+}
+
+input, select, textarea {
+  border-radius: 16px !important;
+  border: 1px solid #b6dce8 !important;
+  background: rgba(255,255,255,0.85) !important;
+  color: #17465e !important;
+  padding: 12px !important;
+}
+
+.card, .meal-card, .recipe-card,
+.grocery-card, .pantry-card, .modal {
+  background: rgba(255,255,255,0.68) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.85) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--soft-shadow);
+  padding: 18px;
+}
+
+h1, h2, h3 {
+  color: #145572;
+  letter-spacing: -0.4px;
+}
+
+nav, .navbar, header {
+  border-radius: 20px;
+}
+
+* {
+  scrollbar-color: #8bcbd9 transparent;
+}
+
+@media (max-width: 600px) {
+  .card, .meal-card, .recipe-card {
+    border-radius: 19px !important;
+    padding: 14px;
+  }
+
+  button {
+    padding: 10px 15px;
+  }
+}
 </style>
 </head>
 <body>
