@@ -39,26 +39,26 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 <section id="recipes" class="panel active">
 <h2>My Recipes</h2><p class="sub">Save your favorites and add them to your weekly plan.</p>
 <div class="card">
-<h3 style="margin-top:0">Add your own recipe</h3>
+<h3 id="recipeFormTitle" style="margin-top:0">Add your own recipe</h3><input type="hidden" id="recipeEditIndex" value="">
 <form id="recipeForm" class="formgrid">
 <div class="field full"><label>Recipe name *</label><input id="rName" required placeholder="e.g. Grandma's chicken soup"></div>
 <div class="field"><label>Prep time</label><input id="rTime" placeholder="e.g. 30 minutes"></div>
 <div class="field"><label>Servings</label><input id="rServings" type="number" min="1" value="4"></div>
 <div class="field full"><label>Ingredients (one per line; include quantity if you like)</label><textarea id="rIngredients" placeholder="2 cups rice&#10;1 lb chicken&#10;1 tsp salt"></textarea></div>
 <div class="field full"><label>Directions</label><textarea id="rDirections" placeholder="Add the steps..."></textarea></div>
-<div class="full"><button type="submit">＋ Save Recipe</button></div>
+<div class="full row"><button id="recipeSubmit" type="submit">＋ Save Recipe</button><button id="cancelRecipeEdit" class="secondary" type="button" style="display:none" onclick="cancelRecipeEdit()">Cancel edit</button></div>
 </form></div>
 <div id="recipeList"></div>
 </section>
 <section id="planner" class="panel">
 <h2>Weekly Meal Plan</h2><p class="sub">Add meals for any day. Recipe ingredients can be sent to your grocery list.</p>
-<div class="card"><form id="mealForm" class="formgrid">
+<div class="card"><h3 id="mealFormTitle" style="margin-top:0">Add a meal</h3><input type="hidden" id="mealEditIndex" value=""><form id="mealForm" class="formgrid">
 <div class="field"><label>Day</label><select id="mDay"></select></div>
 <div class="field"><label>Meal</label><select id="mType"><option>Breakfast</option><option>Lunch</option><option selected>Dinner</option><option>Snack</option></select></div>
 <div class="field full"><label>Choose a saved recipe (optional)</label><select id="mRecipe"><option value="">Custom meal / enter below</option></select></div>
 <div class="field full"><label>Meal name</label><input id="mName" placeholder="e.g. Leftover night"></div>
 <div class="field"><label>Servings</label><input id="mServings" type="number" min="1" value="2"></div>
-<div class="full"><button type="submit">＋ Add Meal</button></div>
+<div class="full row"><button id="mealSubmit" type="submit">＋ Add Meal</button><button id="cancelMealEdit" class="secondary" type="button" style="display:none" onclick="cancelMealEdit()">Cancel edit</button></div>
 </form></div>
 <div id="planList"></div>
 </section>
@@ -96,11 +96,11 @@ function showTab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $("mDay").innerHTML=days.map(d=>`<option>${d}</option>`).join("");
 function renderRecipes(){
-$("recipeList").innerHTML=recipes.length?recipes.map((r,i)=>`<div class="card"><div class="row between"><strong>${esc(r.name)}</strong><span class="pill">${esc(r.time||"Time not set")}</span></div><small>${r.servings||1} servings</small><p><b>Ingredients</b><br>${(r.ingredients||[]).map(esc).join("<br>")||"No ingredients listed"}</p>${r.directions?`<p><b>Directions:</b> ${esc(r.directions)}</p>`:""}<div class="actions"><button class="secondary" onclick="useRecipe(${i})">Add to meal plan</button><button class="danger" onclick="deleteRecipe(${i})">Delete</button></div></div>`).join(""):'<div class="empty">No recipes yet. Add your first recipe above!</div>';
+$("recipeList").innerHTML=recipes.length?recipes.map((r,i)=>`<div class="card"><div class="row between"><strong>${esc(r.name)}</strong><span class="pill">${esc(r.time||"Time not set")}</span></div><small>${r.servings||1} servings</small><p><b>Ingredients</b><br>${(r.ingredients||[]).map(esc).join("<br>")||"No ingredients listed"}</p>${r.directions?`<p><b>Directions:</b> ${esc(r.directions)}</p>`:""}<div class="actions"><button class="secondary" onclick="editRecipe(${i})">Edit recipe</button><button class="secondary" onclick="useRecipe(${i})">Add to meal plan</button><button class="danger" onclick="deleteRecipe(${i})">Delete</button></div></div>`).join(""):'<div class="empty">No recipes yet. Add your first recipe above!</div>';
 $("mRecipe").innerHTML='<option value="">Custom meal / enter below</option>'+recipes.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join("");
 }
 function renderPlan(){
-$("planList").innerHTML=days.map(day=>{let list=meals.map((m,i)=>({...m,i})).filter(m=>m.day===day);return `<div class="day"><h3>${day}</h3>${list.length?list.map(m=>`<div class="meal"><div class="row between"><strong>${esc(m.type)}: ${esc(m.name)}</strong><button class="danger" onclick="deleteMeal(${m.i})">Remove</button></div><small>${m.servings} servings ${m.recipeIndex!==""&&m.recipeIndex!=null?" · Saved recipe":""}</small></div>`).join(""):'<div class="empty">Nothing planned yet.</div>'}</div>`}).join("");
+$("planList").innerHTML=days.map(day=>{let list=meals.map((m,i)=>({...m,i})).filter(m=>m.day===day);return `<div class="day"><h3>${day}</h3>${list.length?list.map(m=>`<div class="meal"><div class="row between"><strong>${esc(m.type)}: ${esc(m.name)}</strong><div class="actions"><button class="secondary" onclick="editMeal(${m.i})">Edit</button><button class="danger" onclick="deleteMeal(${m.i})">Remove</button></div></div><small>${m.servings} servings ${m.recipeIndex!==""&&m.recipeIndex!=null?" · Saved recipe":""}</small></div>`).join(""):'<div class="empty">Nothing planned yet.</div>'}</div>`}).join("");
 }
 function normalizeIngredient(name){
 return String(name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
@@ -123,8 +123,8 @@ let q=$("pSearch").value.toLowerCase();let shown=pantry.map((p,i)=>({...p,i})).f
 $("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row between"><label class="checkline"><input type="checkbox" ${p.have?"checked":""} onchange="togglePantry(${p.i},this.checked)"><span>${esc(p.name)} ${p.have?'<small>· Have it</small>':'<small>· Need it</small>'}</span></label><button class="danger" onclick="deletePantry(${p.i})">×</button></div>`).join(""):'<div class="empty">No matching ingredients. Add one above.</div>';
 }
 function render(){renderRecipes();renderPlan();renderGroceries();renderPantry();save();}
-$("recipeForm").onsubmit=e=>{e.preventDefault();let name=$("rName").value.trim();if(!name)return;recipes.push({name,time:$("rTime").value.trim(),servings:Number($("rServings").value)||1,ingredients:$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean),directions:$("rDirections").value.trim()});e.target.reset();$("rServings").value=4;render();};
-$("mealForm").onsubmit=e=>{e.preventDefault();let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];let name=$("mName").value.trim()||(r?r.name:"");if(!name){alert("Enter a meal name or choose a recipe.");return;}meals.push({day:$("mDay").value,type:$("mType").value,name,servings:Number($("mServings").value)||1,recipeIndex:idx});e.target.reset();$("mServings").value=2;render();};
+$("recipeForm").onsubmit=e=>{e.preventDefault();let name=$("rName").value.trim();if(!name)return;let item={name,time:$("rTime").value.trim(),servings:Number($("rServings").value)||1,ingredients:$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean),directions:$("rDirections").value.trim()};let edit=$("recipeEditIndex").value;if(edit!==""){let oldName=recipes[Number(edit)]?.name;recipes[Number(edit)]=item;meals.forEach(m=>{if(String(m.recipeIndex)===String(edit)&&m.name===oldName)m.name=item.name;});cancelRecipeEdit();}else{recipes.push(item);e.target.reset();$("rServings").value=4;}render();};
+$("mealForm").onsubmit=e=>{e.preventDefault();let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];let name=$("mName").value.trim()||(r?r.name:"");if(!name){alert("Enter a meal name or choose a recipe.");return;}let item={day:$("mDay").value,type:$("mType").value,name,servings:Number($("mServings").value)||1,recipeIndex:idx};let edit=$("mealEditIndex").value;if(edit!==""){meals[Number(edit)]=item;cancelMealEdit();}else{meals.push(item);e.target.reset();$("mServings").value=2;}render();};
 $("groceryForm").onsubmit=e=>{e.preventDefault();let name=$("gName").value.trim(),qty=$("gQty").value.trim();if(!name)return;let existing=groceries.find(g=>canonicalIngredient(g.name)===canonicalIngredient(name));if(existing){if(qty&&existing.qty&&qty!==existing.qty)existing.qty+=" + "+qty;else if(qty&&!existing.qty)existing.qty=qty;}else groceries.push({name,qty,done:false,importedKeys:[]});e.target.reset();render();};
 $("addPantry").onclick=()=>{let name=$("pName").value.trim();if(!name)return;if(!pantry.some(p=>p.name.toLowerCase()===name.toLowerCase()))pantry.push({name,have:false});$("pName").value="";render();};
 $("pSearch").oninput=renderPantry;
@@ -178,6 +178,11 @@ groceries.push({name:part.name,qty:qty||"",unit:part.unit,done:false,importedKey
 render();
 alert(`Added ${added} new item(s), combined ${updated} with existing items, and skipped ${skipped} already-imported item(s). Please review quantities and units before shopping.`);
 };
+
+window.editRecipe=i=>{let r=recipes[i];if(!r)return;$("rName").value=r.name;$("rTime").value=r.time||"";$("rServings").value=r.servings||1;$("rIngredients").value=(r.ingredients||[]).join("\n");$("rDirections").value=r.directions||"";$("recipeEditIndex").value=String(i);$("recipeFormTitle").textContent="Edit recipe";$("recipeSubmit").textContent="Save recipe changes";$("cancelRecipeEdit").style.display="inline-block";showTab("recipes");window.scrollTo({top:0,behavior:"smooth"});};
+window.cancelRecipeEdit=()=>{$("recipeForm").reset();$("rServings").value=4;$("recipeEditIndex").value="";$("recipeFormTitle").textContent="Add your own recipe";$("recipeSubmit").textContent="＋ Save Recipe";$("cancelRecipeEdit").style.display="none";};
+window.editMeal=i=>{let m=meals[i];if(!m)return;$("mDay").value=m.day;$("mType").value=m.type;$("mRecipe").value=m.recipeIndex==null?"":String(m.recipeIndex);$("mName").value=m.name;$("mServings").value=m.servings||1;$("mealEditIndex").value=String(i);$("mealFormTitle").textContent="Edit planned meal";$("mealSubmit").textContent="Save meal changes";$("cancelMealEdit").style.display="inline-block";showTab("planner");window.scrollTo({top:0,behavior:"smooth"});};
+window.cancelMealEdit=()=>{$("mealForm").reset();$("mServings").value=2;$("mealEditIndex").value="";$("mealFormTitle").textContent="Add a meal";$("mealSubmit").textContent="＋ Add Meal";$("cancelMealEdit").style.display="none";};
 window.useRecipe=i=>{$("mRecipe").value=String(i);$("mName").value=recipes[i].name;showTab("planner");};
 window.deleteRecipe=i=>{if(confirm("Delete this recipe?")){recipes.splice(i,1);render();}};
 window.deleteMeal=i=>{meals.splice(i,1);render();};
