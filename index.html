@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#526b50">
+<meta name="theme-color" content="#287fa8">
 <title>PantryPal</title>
 <style>
-:root{--sage:#526b50;--sage2:#e8eee4;--cream:#fbf8ef;--ink:#29332a;--muted:#687367;--line:#dce3d8;--white:#fff}
+:root{--sage:#287fa8;--sage2:#e5f2f8;--cream:#f4f9fc;--ink:#203440;--muted:#617784;--line:#d6e5ec;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--sage);color:white;padding:22px 16px 18px}header h1{margin:0;font-size:27px}header p{margin:4px 0 0;opacity:.9}
+header{background:#287fa8;color:white;padding:22px 16px 18px;border:0;border-radius:0;box-shadow:none}header h1{margin:0;font-size:27px}header p{margin:4px 0 0;opacity:.9}
 nav{display:flex;gap:6px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
 nav button{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:20px;white-space:nowrap;font-weight:650}
 nav button.active{background:var(--sage2);color:var(--sage)}
@@ -28,124 +28,10 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 .empty{padding:22px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:14px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:13px}
 @media(max-width:520px){main{padding:12px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}}
-
-/* ===== PANTRYPAL COASTAL GLASS THEME ===== */
-
-:root {
-  --ocean: #176b88;
-  --deep-ocean: #104b68;
-  --aqua: #8ed8e5;
-  --sky: #d9f2f7;
-  --foam: #f1fbfc;
-  --glass: rgba(255,255,255,0.68);
-  --soft-shadow: 0 8px 28px rgba(24,90,115,0.13);
-}
-
-body {
-  background: linear-gradient(145deg, #dff5f8, #b8e1ed, #edfafa) !important;
-  color: #17465e;
-  font-family: 'Nunito', 'Segoe UI', sans-serif;
-}
-
-button {
-  border-radius: 22px !important;
-  border: 1px solid rgba(255,255,255,0.8) !important;
-  background: linear-gradient(135deg, #ffffff, #c9edf4) !important;
-  color: #155875 !important;
-  padding: 11px 19px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(30,100,130,0.13);
-  transition: all 0.2s ease;
-}
-
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 18px rgba(30,100,130,0.2);
-}
-
-input, select, textarea {
-  border-radius: 16px !important;
-  border: 1px solid #b6dce8 !important;
-  background: rgba(255,255,255,0.85) !important;
-  color: #17465e !important;
-  padding: 12px !important;
-}
-
-.card, .meal-card, .recipe-card,
-.grocery-card, .pantry-card, .modal {
-  background: rgba(255,255,255,0.68) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,255,255,0.85) !important;
-  border-radius: 24px !important;
-  box-shadow: var(--soft-shadow);
-  padding: 18px;
-}
-
-h1, h2, h3 {
-  color: #145572;
-  letter-spacing: -0.4px;
-}
-
-nav, .navbar, header {
-  border-radius: 20px;
-}
-
-* {
-  scrollbar-color: #8bcbd9 transparent;
-}
-
-@media (max-width: 600px) {
-  .card, .meal-card, .recipe-card {
-    border-radius: 19px !important;
-    padding: 14px;
-  }
-
-  button {
-    padding: 10px 15px;
-  }
-}
-  
-/* ===== SOLID COASTAL BLUE FRAME ===== */
-
-html, body {
-  border-color: #176b88 !important;
-  outline: none !important;
-}
-
-body {
-  border-top: 8px solid #176b88 !important;
-  box-shadow: inset 0 0 0 3px #176b88;
-}
-
-header, nav, .navbar {
-  border-color: #176b88 !important;
-}
-
-header {
-  border-top: 4px solid #176b88 !important;
-}
-  
-/* PantryPal brand header */
-header,
-.app-header,
-.header,
-.brand-header,
-.logo-container {
-  background: linear-gradient(135deg, #176b88, #279bb5) !important;
-  border-color: #176b88 !important;
-  color: white !important;
-}
-
-header h1,
-.app-header h1,
-.brand-header h1 {
-  color: white !important;
-}
 </style>
 </head>
 <body>
-<header><h1>🌿 PantryPal</h1><p>Plan meals. Use what you have. Shop smarter.</p></header>
+<header><h1>PantryPal</h1><p>Plan meals. Use what you have. Shop smarter.</p></header>
 <nav id="tabs">
 <button class="active" data-tab="recipes">Recipes</button><button data-tab="planner">Meal Plans</button><button data-tab="groceries">Grocery List</button><button data-tab="pantry">My Pantry</button>
 </nav>
@@ -172,6 +58,7 @@ header h1,
 <div class="field full"><label>Choose a saved recipe (optional)</label><select id="mRecipe"><option value="">Custom meal / enter below</option></select></div>
 <div class="field full"><label>Meal name</label><input id="mName" placeholder="e.g. Leftover night"></div>
 <div class="field"><label>Servings</label><input id="mServings" type="number" min="1" value="2"></div>
+<div class="field full"><label>Ingredients and quantities (one per line)</label><textarea id="mIngredients" placeholder="1 lb ground beef&#10;8 oz spaghetti&#10;24 oz marinara sauce"></textarea><small>Edit ingredient amounts here. These quantities will be used for your grocery list.</small></div>
 <div class="full row"><button id="mealSubmit" type="submit">＋ Add Meal</button><button id="cancelMealEdit" class="secondary" type="button" style="display:none" onclick="cancelMealEdit()">Cancel edit</button></div>
 </form></div>
 <div id="planList"></div>
@@ -214,7 +101,7 @@ $("recipeList").innerHTML=recipes.length?recipes.map((r,i)=>`<div class="card"><
 $("mRecipe").innerHTML='<option value="">Custom meal / enter below</option>'+recipes.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join("");
 }
 function renderPlan(){
-$("planList").innerHTML=days.map(day=>{let list=meals.map((m,i)=>({...m,i})).filter(m=>m.day===day);return `<div class="day"><h3>${day}</h3>${list.length?list.map(m=>`<div class="meal"><div class="row between"><strong>${esc(m.type)}: ${esc(m.name)}</strong><div class="actions"><button class="secondary" onclick="editMeal(${m.i})">Edit</button><button class="danger" onclick="deleteMeal(${m.i})">Remove</button></div></div><small>${m.servings} servings ${m.recipeIndex!==""&&m.recipeIndex!=null?" · Saved recipe":""}</small></div>`).join(""):'<div class="empty">Nothing planned yet.</div>'}</div>`}).join("");
+$("planList").innerHTML=days.map(day=>{let list=meals.map((m,i)=>({...m,i})).filter(m=>m.day===day);return `<div class="day"><h3>${day}</h3>${list.length?list.map(m=>`<div class="meal"><div class="row between"><strong>${esc(m.type)}: ${esc(m.name)}</strong><div class="actions"><button class="secondary" onclick="editMeal(${m.i})">Edit</button><button class="danger" onclick="deleteMeal(${m.i})">Remove</button></div></div><small>${m.servings} servings ${m.recipeIndex!==""&&m.recipeIndex!=null?" · Saved recipe":""}</small>${(m.ingredients||[]).length?`<details style="margin-top:7px"><summary class="muted">View ingredients</summary><p style="margin-bottom:0">${m.ingredients.map(esc).join("<br>")}</p></details>`:""}</div>`).join(""):'<div class="empty">Nothing planned yet.</div>'}</div>`}).join("");
 }
 function normalizeIngredient(name){
 return String(name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
@@ -229,16 +116,17 @@ return pantry.some(p=>p.have&&(canonicalIngredient(p.name)===key || (key.length>
 }
 function renderGroceries(){
 let filtered=groceries.filter(g=>!pantryHas(g.name));
-$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)}${g.unit?" "+esc(g.unit):""})</small>`:""}</span></label><div class="actions"><button class="secondary" onclick="editGrocery(${i})">Edit</button><button class="danger" onclick="deleteGrocery(${i})">×</button></div></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
+$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)}${g.unit?" "+esc(g.unit):""})</small>`:""}</span></label><button class="danger" onclick="deleteGrocery(${i})">×</button></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
 let hidden=groceries.length-filtered.length;if(hidden)$("groceryList").innerHTML+=`<p class="muted">${hidden} item(s) hidden because they're marked as in your pantry.</p>`;
 }
 function renderPantry(){
 let q=$("pSearch").value.toLowerCase();let shown=pantry.map((p,i)=>({...p,i})).filter(p=>p.name.toLowerCase().includes(q));
-$("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row between"><label class="checkline"><input type="checkbox" ${p.have?"checked":""} onchange="togglePantry(${p.i},this.checked)"><span>${esc(p.name)} ${p.qty?`<small>· ${esc(p.qty)}</small>`:""} ${p.have?'<small>· Have it</small>':'<small>· Need it</small>'}</span></label><div class="actions"><button class="secondary" onclick="editPantry(${p.i})">Edit</button><button class="danger" onclick="deletePantry(${p.i})">×</button></div></div>`).join(""):'<div class="empty">No matching ingredients. Add one above.</div>';
+$("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row between"><label class="checkline"><input type="checkbox" ${p.have?"checked":""} onchange="togglePantry(${p.i},this.checked)"><span>${esc(p.name)} ${p.have?'<small>· Have it</small>':'<small>· Need it</small>'}</span></label><button class="danger" onclick="deletePantry(${p.i})">×</button></div>`).join(""):'<div class="empty">No matching ingredients. Add one above.</div>';
 }
 function render(){renderRecipes();renderPlan();renderGroceries();renderPantry();save();}
 $("recipeForm").onsubmit=e=>{e.preventDefault();let name=$("rName").value.trim();if(!name)return;let item={name,time:$("rTime").value.trim(),servings:Number($("rServings").value)||1,ingredients:$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean),directions:$("rDirections").value.trim()};let edit=$("recipeEditIndex").value;if(edit!==""){let oldName=recipes[Number(edit)]?.name;recipes[Number(edit)]=item;meals.forEach(m=>{if(String(m.recipeIndex)===String(edit)&&m.name===oldName)m.name=item.name;});cancelRecipeEdit();}else{recipes.push(item);e.target.reset();$("rServings").value=4;}render();};
-$("mealForm").onsubmit=e=>{e.preventDefault();let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];let name=$("mName").value.trim()||(r?r.name:"");if(!name){alert("Enter a meal name or choose a recipe.");return;}let item={day:$("mDay").value,type:$("mType").value,name,servings:Number($("mServings").value)||1,recipeIndex:idx};let edit=$("mealEditIndex").value;if(edit!==""){meals[Number(edit)]=item;cancelMealEdit();}else{meals.push(item);e.target.reset();$("mServings").value=2;}render();};
+$("mRecipe").onchange=()=>{let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];if(r){$("mName").value=r.name;$("mIngredients").value=(r.ingredients||[]).join("\n");}else{$("mIngredients").value="";}};
+$("mealForm").onsubmit=e=>{e.preventDefault();let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];let name=$("mName").value.trim()||(r?r.name:"");if(!name){alert("Enter a meal name or choose a recipe.");return;}let item={day:$("mDay").value,type:$("mType").value,name,servings:Number($("mServings").value)||1,recipeIndex:idx,ingredients:$("mIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean)};let edit=$("mealEditIndex").value;if(edit!==""){meals[Number(edit)]=item;cancelMealEdit();}else{meals.push(item);e.target.reset();$("mServings").value=2;}render();};
 $("groceryForm").onsubmit=e=>{e.preventDefault();let name=$("gName").value.trim(),qty=$("gQty").value.trim();if(!name)return;let existing=groceries.find(g=>canonicalIngredient(g.name)===canonicalIngredient(name));if(existing){if(qty&&existing.qty&&qty!==existing.qty)existing.qty+=" + "+qty;else if(qty&&!existing.qty)existing.qty=qty;}else groceries.push({name,qty,done:false,importedKeys:[]});e.target.reset();render();};
 $("addPantry").onclick=()=>{let name=$("pName").value.trim();if(!name)return;if(!pantry.some(p=>p.name.toLowerCase()===name.toLowerCase()))pantry.push({name,have:false});$("pName").value="";render();};
 $("pSearch").oninput=renderPantry;
@@ -264,7 +152,7 @@ meals.forEach(m=>{
 if(m.recipeIndex===""||m.recipeIndex==null)return;
 let r=recipes[Number(m.recipeIndex)];if(!r)return;
 let mealKey=[m.day,m.type,m.name,m.recipeIndex,m.servings].join("|");
-(r.ingredients||[]).forEach(line=>{
+(m.ingredients&&m.ingredients.length?m.ingredients:(r.ingredients||[])).forEach(line=>{
 let part=parseIngredient(line);if(!part.name)return;
 let key=canonicalIngredient(part.name);
 let existing=groceries.find(g=>canonicalIngredient(g.name)===key&&normalizeIngredient(g.unit||"")===normalizeIngredient(part.unit||""));
@@ -273,7 +161,7 @@ existing.importedKeys=existing.importedKeys||[];
 if(existing.importedKeys.includes(mealKey)){skipped++;return;}
 if(part.quantity){
 let amount=numericQuantity(part.quantity),base=numericQuantity(existing.qty);
-let ratio=(Number(m.servings)||1)/(Number(r.servings)||1);
+let ratio=(m.ingredients&&m.ingredients.length)?1:(Number(m.servings)||1)/(Number(r.servings)||1);
 if(amount!==null){
 let scaled=amount*ratio;
 if(base!==null){existing.qty=formatQuantity(base+scaled);}
@@ -283,7 +171,7 @@ else{existing.qty+=" + "+formatQuantity(scaled);}
 }
 existing.importedKeys.push(mealKey);updated++;
 }else{
-let amount=numericQuantity(part.quantity),ratio=(Number(m.servings)||1)/(Number(r.servings)||1);
+let amount=numericQuantity(part.quantity),ratio=(m.ingredients&&m.ingredients.length)?1:(Number(m.servings)||1)/(Number(r.servings)||1);
 let qty=part.quantity&&amount!==null?formatQuantity(amount*ratio):part.quantity;
 groceries.push({name:part.name,qty:qty||"",unit:part.unit,done:false,importedKeys:[mealKey]});added++;
 }
@@ -295,16 +183,14 @@ alert(`Added ${added} new item(s), combined ${updated} with existing items, and 
 
 window.editRecipe=i=>{let r=recipes[i];if(!r)return;$("rName").value=r.name;$("rTime").value=r.time||"";$("rServings").value=r.servings||1;$("rIngredients").value=(r.ingredients||[]).join("\n");$("rDirections").value=r.directions||"";$("recipeEditIndex").value=String(i);$("recipeFormTitle").textContent="Edit recipe";$("recipeSubmit").textContent="Save recipe changes";$("cancelRecipeEdit").style.display="inline-block";showTab("recipes");window.scrollTo({top:0,behavior:"smooth"});};
 window.cancelRecipeEdit=()=>{$("recipeForm").reset();$("rServings").value=4;$("recipeEditIndex").value="";$("recipeFormTitle").textContent="Add your own recipe";$("recipeSubmit").textContent="＋ Save Recipe";$("cancelRecipeEdit").style.display="none";};
-window.editMeal=i=>{let m=meals[i];if(!m)return;$("mDay").value=m.day;$("mType").value=m.type;$("mRecipe").value=m.recipeIndex==null?"":String(m.recipeIndex);$("mName").value=m.name;$("mServings").value=m.servings||1;$("mealEditIndex").value=String(i);$("mealFormTitle").textContent="Edit planned meal";$("mealSubmit").textContent="Save meal changes";$("cancelMealEdit").style.display="inline-block";showTab("planner");window.scrollTo({top:0,behavior:"smooth"});};
+window.editMeal=i=>{let m=meals[i];if(!m)return;$("mDay").value=m.day;$("mType").value=m.type;$("mRecipe").value=m.recipeIndex==null?"":String(m.recipeIndex);$("mName").value=m.name;$("mServings").value=m.servings||1;let linkedRecipe=m.recipeIndex!==""&&m.recipeIndex!=null?recipes[Number(m.recipeIndex)]:null;$("mIngredients").value=(m.ingredients||linkedRecipe?.ingredients||[]).join("\n");$("mealEditIndex").value=String(i);$("mealFormTitle").textContent="Edit planned meal";$("mealSubmit").textContent="Save meal changes";$("cancelMealEdit").style.display="inline-block";showTab("planner");window.scrollTo({top:0,behavior:"smooth"});};
 window.cancelMealEdit=()=>{$("mealForm").reset();$("mServings").value=2;$("mealEditIndex").value="";$("mealFormTitle").textContent="Add a meal";$("mealSubmit").textContent="＋ Add Meal";$("cancelMealEdit").style.display="none";};
 window.useRecipe=i=>{$("mRecipe").value=String(i);$("mName").value=recipes[i].name;showTab("planner");};
 window.deleteRecipe=i=>{if(confirm("Delete this recipe?")){recipes.splice(i,1);render();}};
 window.deleteMeal=i=>{meals.splice(i,1);render();};
 window.toggleGrocery=(i,v)=>{groceries[i].done=v;render();};
-window.editGrocery=i=>{let g=groceries[i];if(!g)return;let name=prompt("Edit item name:",g.name);if(name===null)return;name=name.trim();if(!name){alert("Item name cannot be blank.");return;}let qty=prompt("Edit quantity (leave blank if none):",g.qty||"");if(qty===null)return;g.name=name;g.qty=qty.trim();render();};
 window.deleteGrocery=i=>{groceries.splice(i,1);render();};
 window.togglePantry=(i,v)=>{pantry[i].have=v;render();};
-window.editPantry=i=>{let p=pantry[i];if(!p)return;let name=prompt("Edit pantry item name:",p.name);if(name===null)return;name=name.trim();if(!name){alert("Item name cannot be blank.");return;}let qty=prompt("Quantity you have (for example: 1 bag, 2 cups):",p.qty||"");if(qty===null)return;p.name=name;p.qty=qty.trim();render();};
 window.deletePantry=i=>{pantry.splice(i,1);render();};
 $("clearChecked").onclick=()=>{groceries=groceries.filter(g=>!g.done);render();};
 render();
