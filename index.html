@@ -8,7 +8,7 @@
 <style>
 :root{--sage:#287fa8;--sage2:#e5f2f8;--cream:#f4f9fc;--ink:#203440;--muted:#617784;--line:#d6e5ec;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:#287fa8;color:white;padding:22px 16px 18px;border:0;border-radius:0;box-shadow:none}header h1{margin:0;font-size:27px}header p{margin:4px 0 0;opacity:.9}
+header{background:#287fa8;color:white;padding:18px 16px 16px;border:0;border-radius:0;box-shadow:none}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:34px;height:34px;flex:none;display:block}.brand h1{margin:0;font-size:27px}header p{margin:4px 0 0 45px;opacity:.9}
 nav{display:flex;gap:6px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
 nav button{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:20px;white-space:nowrap;font-weight:650}
 nav button.active{background:var(--sage2);color:var(--sage)}
@@ -31,7 +31,7 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 </style>
 </head>
 <body>
-<header><h1>PantryPal</h1><p>Plan meals. Use what you have. Shop smarter.</p></header>
+<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="Spoon and fork"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v10M6 4v7M14 4v7M6 11c0 4 2 6 4 6s4-2 4-6M10 17v19"/><path d="M27 4c-4 5-5 11-5 16 0 2 2 3 4 3h2v13M28 4c4 5 5 11 5 16 0 2-2 3-4 3"/></g></svg><h1>PantryPal</h1></div><p>Plan meals. Use what you have. Shop smarter.</p></header>
 <nav id="tabs">
 <button class="active" data-tab="recipes">Recipes</button><button data-tab="planner">Meal Plans</button><button data-tab="groceries">Grocery List</button><button data-tab="pantry">My Pantry</button>
 </nav>
