@@ -63,7 +63,7 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 <div id="planList"></div>
 </section>
 <section id="groceries" class="panel">
-<h2>Grocery List</h2><p class="sub">Add items yourself or bring ingredients over from your meal plan.</p>
+<h2>Grocery List</h2><p class="sub">Add items yourself or import and combine ingredients from planned recipes.</p>
 <div class="card"><form id="groceryForm" class="row">
 <div class="field"><label>Ingredient or item</label><input id="gName" required placeholder="e.g. bananas"></div>
 <div class="field" style="max-width:100px"><label>Quantity</label><input id="gQty" placeholder="e.g. 6"></div>
@@ -72,7 +72,7 @@ small,.muted{color:var(--muted)}.pill{display:inline-block;background:var(--sage
 <div id="groceryList"></div>
 </section>
 <section id="pantry" class="panel">
-<h2>My Pantry</h2><p class="sub">Check what you already have. Pantry items are excluded from your shopping list.</p>
+<h2>My Pantry</h2><p class="sub">Check what you already have. Matching pantry ingredients are hidden from your shopping list.</p>
 <div class="card"><div class="row"><div class="field"><label>Add an ingredient</label><input id="pName" placeholder="e.g. olive oil"></div><button id="addPantry" style="align-self:end">＋ Add</button></div><div class="field"><label>Find an ingredient</label><input id="pSearch" placeholder="Search pantry..." /></div></div>
 <div id="pantryList"></div>
 </section>
@@ -102,9 +102,20 @@ $("mRecipe").innerHTML='<option value="">Custom meal / enter below</option>'+rec
 function renderPlan(){
 $("planList").innerHTML=days.map(day=>{let list=meals.map((m,i)=>({...m,i})).filter(m=>m.day===day);return `<div class="day"><h3>${day}</h3>${list.length?list.map(m=>`<div class="meal"><div class="row between"><strong>${esc(m.type)}: ${esc(m.name)}</strong><button class="danger" onclick="deleteMeal(${m.i})">Remove</button></div><small>${m.servings} servings ${m.recipeIndex!==""&&m.recipeIndex!=null?" · Saved recipe":""}</small></div>`).join(""):'<div class="empty">Nothing planned yet.</div>'}</div>`}).join("");
 }
+function normalizeIngredient(name){
+return String(name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+}
+function canonicalIngredient(name){
+let value=normalizeIngredient(name).replace(/^(chopped|diced|minced|sliced|fresh|frozen|cooked|uncooked|shredded|grated|ground|large|medium|small|boneless|skinless|optional)\\s+/,"").trim();
+return value.replace(/\\b(berries|ies)$/,m=>m==="berries"?"berry":"y").replace(/s$/,"");
+}
+function pantryHas(name){
+const key=canonicalIngredient(name);
+return pantry.some(p=>p.have&&(canonicalIngredient(p.name)===key || (key.length>3&&canonicalIngredient(p.name).length>3&&(key.includes(canonicalIngredient(p.name))||canonicalIngredient(p.name).includes(key)))));
+}
 function renderGroceries(){
-let filtered=groceries.filter(g=>!pantry.some(p=>p.have&&p.name.toLowerCase()===g.name.toLowerCase()));
-$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)})</small>`:""}</span></label><button class="danger" onclick="deleteGrocery(${i})">×</button></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
+let filtered=groceries.filter(g=>!pantryHas(g.name));
+$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)}${g.unit?" "+esc(g.unit):""})</small>`:""}</span></label><button class="danger" onclick="deleteGrocery(${i})">×</button></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
 let hidden=groceries.length-filtered.length;if(hidden)$("groceryList").innerHTML+=`<p class="muted">${hidden} item(s) hidden because they're marked as in your pantry.</p>`;
 }
 function renderPantry(){
@@ -114,10 +125,59 @@ $("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row betwee
 function render(){renderRecipes();renderPlan();renderGroceries();renderPantry();save();}
 $("recipeForm").onsubmit=e=>{e.preventDefault();let name=$("rName").value.trim();if(!name)return;recipes.push({name,time:$("rTime").value.trim(),servings:Number($("rServings").value)||1,ingredients:$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean),directions:$("rDirections").value.trim()});e.target.reset();$("rServings").value=4;render();};
 $("mealForm").onsubmit=e=>{e.preventDefault();let idx=$("mRecipe").value;let r=idx===""?null:recipes[Number(idx)];let name=$("mName").value.trim()||(r?r.name:"");if(!name){alert("Enter a meal name or choose a recipe.");return;}meals.push({day:$("mDay").value,type:$("mType").value,name,servings:Number($("mServings").value)||1,recipeIndex:idx});e.target.reset();$("mServings").value=2;render();};
-$("groceryForm").onsubmit=e=>{e.preventDefault();let name=$("gName").value.trim();if(!name)return;groceries.push({name,qty:$("gQty").value.trim(),done:false});e.target.reset();render();};
+$("groceryForm").onsubmit=e=>{e.preventDefault();let name=$("gName").value.trim(),qty=$("gQty").value.trim();if(!name)return;let existing=groceries.find(g=>canonicalIngredient(g.name)===canonicalIngredient(name));if(existing){if(qty&&existing.qty&&qty!==existing.qty)existing.qty+=" + "+qty;else if(qty&&!existing.qty)existing.qty=qty;}else groceries.push({name,qty,done:false,importedKeys:[]});e.target.reset();render();};
 $("addPantry").onclick=()=>{let name=$("pName").value.trim();if(!name)return;if(!pantry.some(p=>p.name.toLowerCase()===name.toLowerCase()))pantry.push({name,have:false});$("pName").value="";render();};
 $("pSearch").oninput=renderPantry;
-$("importMeals").onclick=()=>{let count=0;meals.forEach(m=>{if(m.recipeIndex!==""&&m.recipeIndex!=null){let r=recipes[Number(m.recipeIndex)];if(r)(r.ingredients||[]).forEach(ingredient=>{let name=ingredient.replace(/^\s*[\d./]+\s*/,"").replace(/^(cups?|tbsp|tsp|oz|lbs?|pounds?|grams?|g|ml|cans?|cloves?)\s+/i,"").trim();if(name&&!groceries.some(g=>g.name.toLowerCase()===name.toLowerCase())){groceries.push({name,qty:"",done:false});count++;}});}});render();alert(count?`Added ${count} ingredient item(s). Please review quantities on your list.`:"No saved-recipe ingredients to import. Add recipes to your meal plan first.");};
+function parseIngredient(line){
+let text=String(line||"").trim(),quantity="",unit="";
+const qtyMatch=text.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*)(.*)$/);
+if(qtyMatch){quantity=qtyMatch[1].trim();text=qtyMatch[2].trim();}
+const unitMatch=text.match(/^(cups?|c|tablespoons?|tbsp|teaspoons?|tsp|ounces?|oz|pounds?|lbs?|lb|grams?|g|kilograms?|kg|milliliters?|ml|liters?|l|cans?|cloves?|slices?|packages?|pkgs?|sticks?|heads?|bunch(?:es)?)\b\s*/i);
+if(unitMatch){unit=unitMatch[1].toLowerCase().replace(/s$/,"");text=text.slice(unitMatch[0].length).trim();}
+text=text.replace(/^of\s+/i,"").replace(/\s*\([^)]*\)\s*/g," ").replace(/,.*$/,"").trim();
+return {name:text,quantity,unit};
+}
+function numericQuantity(value){
+let v=String(value||"").trim(),mixed=v.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+if(mixed)return Number(mixed[1])+Number(mixed[2])/Number(mixed[3]);
+let fraction=v.match(/^(\d+)\/(\d+)$/);if(fraction)return Number(fraction[1])/Number(fraction[2]);
+let n=Number(v);return Number.isFinite(n)?n:null;
+}
+function formatQuantity(n){return Number.isInteger(n)?String(n):String(Math.round(n*100)/100);}
+$("importMeals").onclick=()=>{
+let added=0,updated=0,skipped=0;
+meals.forEach(m=>{
+if(m.recipeIndex===""||m.recipeIndex==null)return;
+let r=recipes[Number(m.recipeIndex)];if(!r)return;
+let mealKey=[m.day,m.type,m.name,m.recipeIndex,m.servings].join("|");
+(r.ingredients||[]).forEach(line=>{
+let part=parseIngredient(line);if(!part.name)return;
+let key=canonicalIngredient(part.name);
+let existing=groceries.find(g=>canonicalIngredient(g.name)===key&&normalizeIngredient(g.unit||"")===normalizeIngredient(part.unit||""));
+if(existing){
+existing.importedKeys=existing.importedKeys||[];
+if(existing.importedKeys.includes(mealKey)){skipped++;return;}
+if(part.quantity){
+let amount=numericQuantity(part.quantity),base=numericQuantity(existing.qty);
+let ratio=(Number(m.servings)||1)/(Number(r.servings)||1);
+if(amount!==null){
+let scaled=amount*ratio;
+if(base!==null){existing.qty=formatQuantity(base+scaled);}
+else if(!existing.qty){existing.qty=formatQuantity(scaled);}
+else{existing.qty+=" + "+formatQuantity(scaled);}
+}else if(!existing.qty){existing.qty=part.quantity;}
+}
+existing.importedKeys.push(mealKey);updated++;
+}else{
+let amount=numericQuantity(part.quantity),ratio=(Number(m.servings)||1)/(Number(r.servings)||1);
+let qty=part.quantity&&amount!==null?formatQuantity(amount*ratio):part.quantity;
+groceries.push({name:part.name,qty:qty||"",unit:part.unit,done:false,importedKeys:[mealKey]});added++;
+}
+});
+});
+render();
+alert(`Added ${added} new item(s), combined ${updated} with existing items, and skipped ${skipped} already-imported item(s). Please review quantities and units before shopping.`);
+};
 window.useRecipe=i=>{$("mRecipe").value=String(i);$("mName").value=recipes[i].name;showTab("planner");};
 window.deleteRecipe=i=>{if(confirm("Delete this recipe?")){recipes.splice(i,1);render();}};
 window.deleteMeal=i=>{meals.splice(i,1);render();};
