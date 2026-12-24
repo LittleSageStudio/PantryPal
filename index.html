@@ -112,7 +112,18 @@ return value.replace(/\\b(berries|ies)$/,m=>m==="berries"?"berry":"y").replace(/
 }
 function pantryHas(name){
 const key=canonicalIngredient(name);
-return pantry.some(p=>p.have&&(canonicalIngredient(p.name)===key || (key.length>3&&canonicalIngredient(p.name).length>3&&(key.includes(canonicalIngredient(p.name))||canonicalIngredient(p.name).includes(key)))));
+const words=value=>canonicalIngredient(value).split(" ").filter(Boolean);
+return pantry.some(p=>{
+if(!p.have)return false;
+const pantryKey=canonicalIngredient(p.name);
+if(!pantryKey)return false;
+if(pantryKey===key)return true;
+// Match a pantry entry to an ingredient even when the recipe includes
+// preparation words (for example, "shredded cheese" vs "cheese").
+if(key.length>2&&pantryKey.length>2&&(key.includes(pantryKey)||pantryKey.includes(key)))return true;
+const a=words(key),b=words(pantryKey);
+return a.length>0&&b.length>0&&(a.every(w=>b.includes(w))||b.every(w=>a.includes(w)));
+});
 }
 function renderGroceries(){
 let filtered=groceries.filter(g=>!pantryHas(g.name));
