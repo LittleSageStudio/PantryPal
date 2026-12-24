@@ -115,12 +115,12 @@ return pantry.some(p=>p.have&&(canonicalIngredient(p.name)===key || (key.length>
 }
 function renderGroceries(){
 let filtered=groceries.filter(g=>!pantryHas(g.name));
-$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)}${g.unit?" "+esc(g.unit):""})</small>`:""}</span></label><button class="danger" onclick="deleteGrocery(${i})">×</button></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
+$("groceryList").innerHTML=filtered.length?filtered.map(g=>{let i=groceries.indexOf(g);return `<div class="item row between"><label class="checkline"><input type="checkbox" ${g.done?"checked":""} onchange="toggleGrocery(${i},this.checked)"><span style="${g.done?'text-decoration:line-through;opacity:.55':''}">${esc(g.name)} ${g.qty?`<small>(${esc(g.qty)}${g.unit?" "+esc(g.unit):""})</small>`:""}</span></label><div class="actions"><button class="secondary" onclick="editGrocery(${i})">Edit</button><button class="danger" onclick="deleteGrocery(${i})">×</button></div></div>`}).join(""):'<div class="empty">Your list is empty. Add an item or import planned recipe ingredients.</div>';
 let hidden=groceries.length-filtered.length;if(hidden)$("groceryList").innerHTML+=`<p class="muted">${hidden} item(s) hidden because they're marked as in your pantry.</p>`;
 }
 function renderPantry(){
 let q=$("pSearch").value.toLowerCase();let shown=pantry.map((p,i)=>({...p,i})).filter(p=>p.name.toLowerCase().includes(q));
-$("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row between"><label class="checkline"><input type="checkbox" ${p.have?"checked":""} onchange="togglePantry(${p.i},this.checked)"><span>${esc(p.name)} ${p.have?'<small>· Have it</small>':'<small>· Need it</small>'}</span></label><button class="danger" onclick="deletePantry(${p.i})">×</button></div>`).join(""):'<div class="empty">No matching ingredients. Add one above.</div>';
+$("pantryList").innerHTML=shown.length?shown.map(p=>`<div class="item row between"><label class="checkline"><input type="checkbox" ${p.have?"checked":""} onchange="togglePantry(${p.i},this.checked)"><span>${esc(p.name)} ${p.qty?`<small>· ${esc(p.qty)}</small>`:""} ${p.have?'<small>· Have it</small>':'<small>· Need it</small>'}</span></label><div class="actions"><button class="secondary" onclick="editPantry(${p.i})">Edit</button><button class="danger" onclick="deletePantry(${p.i})">×</button></div></div>`).join(""):'<div class="empty">No matching ingredients. Add one above.</div>';
 }
 function render(){renderRecipes();renderPlan();renderGroceries();renderPantry();save();}
 $("recipeForm").onsubmit=e=>{e.preventDefault();let name=$("rName").value.trim();if(!name)return;let item={name,time:$("rTime").value.trim(),servings:Number($("rServings").value)||1,ingredients:$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean),directions:$("rDirections").value.trim()};let edit=$("recipeEditIndex").value;if(edit!==""){let oldName=recipes[Number(edit)]?.name;recipes[Number(edit)]=item;meals.forEach(m=>{if(String(m.recipeIndex)===String(edit)&&m.name===oldName)m.name=item.name;});cancelRecipeEdit();}else{recipes.push(item);e.target.reset();$("rServings").value=4;}render();};
@@ -187,8 +187,10 @@ window.useRecipe=i=>{$("mRecipe").value=String(i);$("mName").value=recipes[i].na
 window.deleteRecipe=i=>{if(confirm("Delete this recipe?")){recipes.splice(i,1);render();}};
 window.deleteMeal=i=>{meals.splice(i,1);render();};
 window.toggleGrocery=(i,v)=>{groceries[i].done=v;render();};
+window.editGrocery=i=>{let g=groceries[i];if(!g)return;let name=prompt("Edit item name:",g.name);if(name===null)return;name=name.trim();if(!name){alert("Item name cannot be blank.");return;}let qty=prompt("Edit quantity (leave blank if none):",g.qty||"");if(qty===null)return;g.name=name;g.qty=qty.trim();render();};
 window.deleteGrocery=i=>{groceries.splice(i,1);render();};
 window.togglePantry=(i,v)=>{pantry[i].have=v;render();};
+window.editPantry=i=>{let p=pantry[i];if(!p)return;let name=prompt("Edit pantry item name:",p.name);if(name===null)return;name=name.trim();if(!name){alert("Item name cannot be blank.");return;}let qty=prompt("Quantity you have (for example: 1 bag, 2 cups):",p.qty||"");if(qty===null)return;p.name=name;p.qty=qty.trim();render();};
 window.deletePantry=i=>{pantry.splice(i,1);render();};
 $("clearChecked").onclick=()=>{groceries=groceries.filter(g=>!g.done);render();};
 render();
